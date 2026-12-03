@@ -120,6 +120,27 @@ await step("the screenshots are of the real application and actually load", asyn
   return shots.join(", ");
 });
 
+await step("the product tour video and its poster are served", async () => {
+  const tour = await page.$eval("#tour video", (video) => ({
+    poster: video.getAttribute("poster"),
+    sources: [...video.querySelectorAll("source")].map((s) => s.getAttribute("src")),
+    autoplay: video.autoplay,
+    controls: video.controls,
+    described: Boolean(document.getElementById(video.getAttribute("aria-describedby") ?? "")),
+  }));
+  if (!tour.controls) throw new Error("the tour video has no controls");
+  if (tour.autoplay) throw new Error("the tour video autoplays");
+  if (!tour.described) throw new Error("the tour video has no text description");
+  for (const src of [tour.poster, ...tour.sources]) {
+    if (!src) throw new Error("the tour video is missing a poster or source");
+    const response = await page.request.head(`${BASE}/${src}`);
+    if (!response.ok()) throw new Error(`${src} is missing (${response.status()})`);
+  }
+  const heroLink = await page.$eval("#hero-tour", (a) => a.getAttribute("href")).catch(() => null);
+  if (heroLink !== "#tour") throw new Error(`the hero tour button points at ${heroLink}`);
+  return tour.sources.join(", ");
+});
+
 await step("the screenshot switcher works by click and by arrow key", async () => {
   const before = await page.getAttribute("#shot-image", "src");
   await page.locator(".shot-tab").nth(1).click();

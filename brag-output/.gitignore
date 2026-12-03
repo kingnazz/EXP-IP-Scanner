@@ -1,0 +1,8 @@
+# Intermediates: reproducible from the scripts in work/
+work/frames/
+work/render/
+work/stills/
+work/*.png
+work/*.wav
+work/*.log
+work/base.mp4
