@@ -24,7 +24,7 @@
   #win img { position: absolute; inset: 0; width: 1180px; height: 780px; display: block; }
   #spot { position: absolute; inset: 0; pointer-events: none; }
   .cap { text-shadow: 0 2px 28px rgba(6,9,13,.95), 0 0 70px rgba(6,9,13,.85); position: absolute; font-weight: 800; letter-spacing: -0.045em; line-height: 1.0; white-space: nowrap; will-change: transform, opacity; }
-  .sub { text-shadow: 0 2px 20px rgba(6,9,13,1), 0 0 40px rgba(6,9,13,1); position: absolute; font-weight: 600; letter-spacing: -0.01em; color: #a4afbb; white-space: nowrap; }
+  .sub { text-shadow: 0 2px 20px rgba(6,9,13,1), 0 0 40px rgba(6,9,13,1); position: absolute; font-weight: 600; letter-spacing: -0.01em; color: #c3ccd6; white-space: nowrap; }
   .o { color: #f58f31; }
   #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; will-change: transform; }
   .pulse { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid #f58f31; opacity: 0; }
@@ -43,18 +43,10 @@
       <div id="accent"></div>
       <div id="win"><img id="shot" src="frames/ready.png"></div>
     </div>
-    <svg id="spot" width="1920" height="1080"><path id="spotpath" fill="rgba(6,9,13,0.76)" fill-rule="evenodd" d=""/><g id="rings"></g></svg>
+    <svg id="spot" width="1920" height="1080"><path id="spotpath" fill-rule="evenodd" d=""/><g id="rings"></g></svg>
   </div>
+  <div id="caps"></div>
 
-  <!-- Captions for the app scenes -->
-  <div class="cap" id="c1" style="left:130px; top:92px; font-size:104px;">Who’s on this network<span class="o">?</span></div>
-  <div class="cap" id="c2" style="left:150px; top:820px; font-size:112px;">Swept in seconds<span class="o">.</span></div>
-  <div class="cap" id="c4" style="left:70px; top:250px; font-size:92px;">Finds the printer that ignores ping<span class="o">.</span></div>
-  <div class="sub" id="c4s" style="left:74px; top:372px; font-size:40px;">ICMP <span class="o">·</span> TCP <span class="o">·</span> ARP — no administrator rights</div>
-  <div class="cap" id="c5" style="left:100px; top:300px; font-size:100px;">Services, shown as words<span class="o">.</span></div>
-  <div class="cap" id="c6" style="left:110px; top:110px; font-size:96px;">Right-click<span class="o">.</span> Remote Desktop<span class="o">.</span></div>
-
-  <!-- Brand reveal -->
   <div class="brand" id="b3">
     <div class="bsq" id="b3sq" style="left:362px; top:460px; width:140px; height:12px;"></div>
     <img class="logo" id="b3logo" src="logo.svg" style="left:360px; top:210px; width:1200px;">
@@ -63,7 +55,6 @@
     <div class="cap" id="t3" style="left:362px; top:760px; font-size:100px;">Get to work<span class="o">.</span></div>
   </div>
 
-  <!-- Outro -->
   <div class="brand" id="b7">
     <div class="bsq" id="b7sq" style="left:362px; top:415px; width:140px; height:12px;"></div>
     <img class="logo" id="b7logo" src="logo.svg" style="left:360px; top:176px; width:1200px;">
@@ -86,41 +77,158 @@ const eOut = (k) => 1 - Math.pow(1 - k, 3);
 const eInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const eBack = (k) => { const c = 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 const prog = (t, a, b) => clamp((t - a) / (b - a));
+const pad4 = (i) => String(i).padStart(4, "0");
+const seq = (dir, t0, n) => (t) => `frames/${dir}/${pad4(Math.min(n - 1, Math.max(0, Math.floor((t - t0) * 30 + 1e-6))))}.png`;
+const after = (list) => (t) => { let src = list[0][1]; for (const [tt, s] of list) if (t >= tt) src = s; return typeof src === "function" ? src(t) : src; };
+// Camera key: the app point (ax, ay) lands on stage point (sx, sy) at scale s.
+const K = (t, s, ax, ay, sx, sy) => ({ t, s, tx: sx - s * ax, ty: sy - s * ay });
+const scanSeq = seq("scan", 0.5, 132);
 
-// Camera keyframes: the app point (ax, ay) lands on the stage at (tx + s*ax, ty + s*ay).
-const anchor = (s, ax, ay, sx, sy) => ({ s, tx: sx - s * ax, ty: sy - s * ay });
-const CAM = [
-  { t: 0.0, ...anchor(1.40, 0, 0, 130, 250) },
-  { t: 3.75, ...anchor(1.47, 0, 0, 118, 240) },
-  { t: 4.45, ...anchor(3.0, 16, 767, 150, 700) },
-  { t: 6.0, ...anchor(3.12, 16, 767, 150, 700) },
-  { t: 10.0, ...anchor(2.4, 0, 427, 70, 720) },
-  { t: 12.75, ...anchor(2.5, 0, 427, 70, 720) },
-  { t: 13.25, ...anchor(2.8, 680, 259, 100, 720) },
-  { t: 15.75, ...anchor(2.8, 720, 259, 100, 720) },
-  { t: 16.25, ...anchor(1.35, 0, 276, 414, 330) },
-  { t: 19.0, ...anchor(1.38, 0, 276, 400, 325) },
+// ---------------------------------------------------------------------------
+const SCENES = [
+  { // 1. Hook
+    t0: 0, t1: 4, dim: 0,
+    img: after([[0, "frames/ready.png"], [0.5, scanSeq]]),
+    cam: [K(0, 1.40, 0, 0, 130, 250), K(3.75, 1.47, 0, 0, 118, 240)],
+    caps: [{ html: "Who’s on this network<span class=o>?</span>", x: 130, y: 92, size: 104, tin: -1 }],
+    cursor: { path: [[0, 820, 330], [0.42, 1108, 70], [0.75, 1108, 70], [1.5, 1168, 210]], show: [0, 1.25, 1.55], clicks: [0.5] },
+  },
+  { // 2. Result
+    t0: 4, t1: 6, dim: 1, img: scanSeq,
+    cam: [K(4.45, 3.0, 16, 767, 150, 700), K(6.0, 3.12, 16, 767, 150, 700)],
+    holes: [{ x: 0, y: 752, w: 430, h: 28, from: 4.1 }],
+    caps: [{ html: "Swept in seconds<span class=o>.</span>", x: 150, y: 820, size: 112, tin: 4.15 }],
+  },
+  { t0: 6, t1: 10, brand: "b3" }, // 3. Reveal
+  { // 4. Adapter picker
+    t0: 10, t1: 14, dim: 1,
+    img: after([[0, "frames/done.png"], [10.75, "frames/picker.png"]]),
+    cam: [K(10.0, 2.2, 0, 40, 110, 430), K(13.75, 2.28, 0, 40, 110, 430)],
+    holes: [{ x: 10, y: 50, w: 114, h: 40, from: 10.05 }, { x: 12, y: 92, w: 352, h: 220, from: 10.75, fast: true }],
+    caps: [
+      { html: "Picks the right adapter<span class=o>.</span>", x: 110, y: 120, size: 96, tin: 10.25 },
+      { html: "Your real network first. VPN and Hyper-V one click away.", x: 114, y: 240, size: 40, sub: true, tin: 10.5 },
+    ],
+    cursor: { path: [[10.05, 300, 260], [10.6, 70, 72], [13.9, 70, 72]], show: [10.05, 11.4, 11.7], clicks: [10.75] },
+  },
+  { // 5. Network summary
+    t0: 14, t1: 17.5, dim: 1,
+    img: after([[0, "frames/done.png"], [15.5, "frames/summary-copied.png"]]),
+    cam: [K(14.25, 1.5, 590, 111, 960, 300), K(17.25, 1.52, 590, 111, 960, 300)],
+    holes: [{ x: 0, y: 97, w: 1180, h: 28, from: 14.1 }],
+    caps: [
+      { html: "Knows where you’re standing<span class=o>.</span>", x: 110, y: 470, size: 96, tin: 14.3 },
+      { html: "Adapter, local IP, gateway and public IP. Copied in one click.", x: 114, y: 592, size: 40, sub: true, tin: 14.55 },
+    ],
+    cursor: { path: [[14.4, 900, 300], [15.35, 1158, 110], [17.3, 1158, 110]], show: [14.4, 16.4, 16.7], clicks: [15.5] },
+  },
+  { // 6. The quiet printer
+    t0: 17.5, t1: 20.5, dim: 1, img: () => "frames/done.png",
+    cam: [K(17.75, 2.4, 0, 427, 70, 720), K(20.25, 2.5, 0, 427, 70, 720)],
+    holes: [{ x: 0, y: 413, w: 760, h: 28, from: 17.6, ring: 17.9 }],
+    caps: [
+      { html: "Finds the printer that ignores ping<span class=o>.</span>", x: 70, y: 250, size: 92, tin: 17.8 },
+      { html: "ICMP <span class=o>·</span> TCP <span class=o>·</span> ARP, with no administrator rights", x: 74, y: 372, size: 40, sub: true, tin: 18.05 },
+    ],
+  },
+  { // 7. Vendors, offline
+    t0: 20.5, t1: 23.5, dim: 1, img: () => "frames/done.png",
+    cam: [K(20.75, 1.45, 544, 470, 1320, 575), K(23.25, 1.5, 544, 470, 1320, 575)],
+    holes: [{ x: 470, y: 161, w: 148, h: 590, from: 20.6 }],
+    caps: [
+      { html: "Names the hardware<span class=o>.</span>", x: 90, y: 360, size: 92, tin: 20.8 },
+      { html: "Offline<span class=o>.</span>", x: 90, y: 466, size: 92, tin: 21.05 },
+      { html: "The IEEE OUI registry is built in.", x: 94, y: 590, size: 40, sub: true, tin: 21.3 },
+    ],
+  },
+  { // 8. Services as words
+    t0: 23.5, t1: 26.5, dim: 1, img: () => "frames/done.png",
+    cam: [K(23.75, 2.8, 680, 259, 100, 720), K(26.25, 2.8, 720, 259, 100, 720)],
+    holes: [{ x: 0, y: 245, w: 1180, h: 28, from: 23.6 }],
+    caps: [{ html: "Services, shown as words<span class=o>.</span>", x: 100, y: 300, size: 100, tin: 23.7 }],
+  },
+  { // 9. Search
+    t0: 26.5, t1: 30, dim: 1,
+    img: after([[0, "frames/done.png"], [27.25, "frames/search1.png"], [27.5, "frames/search2.png"], [27.75, "frames/search3.png"]]),
+    cam: [K(26.75, 2.0, 0, 130, 110, 400), K(29.75, 2.05, 0, 130, 110, 400)],
+    holes: [{ x: 8, y: 127, w: 136, h: 32, from: 26.6 }, { x: 0, y: 161, w: 1180, h: 172, from: 27.75, fast: true }],
+    caps: [{ html: "Find it by name, MAC or service<span class=o>.</span>", x: 110, y: 170, size: 96, tin: 26.7 }],
+    cursor: { path: [[26.55, 400, 300], [26.9, 70, 143], [29.8, 70, 143]], show: [26.55, 27.1, 27.3], clicks: [26.95] },
+  },
+  { // 10. Device details
+    t0: 30, t1: 33.5, dim: 1,
+    img: after([[0, "frames/done.png"], [30.8, "frames/drawer.png"]]),
+    cam: [K(30.25, 1.45, 844, 125, 1250, 120), K(33.25, 1.48, 844, 125, 1250, 120)],
+    holes: [{ x: 0, y: 245, w: 844, h: 28, from: 30.1 }, { x: 844, y: 125, w: 336, h: 626, from: 30.8, fast: true }],
+    caps: [
+      { html: "Every detail<span class=o>.</span>", x: 90, y: 560, size: 96, tin: 30.9 },
+      { html: "One double-click<span class=o>.</span>", x: 90, y: 676, size: 96, tin: 31.15 },
+    ],
+    cursor: { path: [[30.05, 600, 420], [30.55, 300, 259], [31.4, 300, 259]], show: [30.05, 31.1, 31.4], clicks: [30.65, 30.8] },
+  },
+  { // 11. Right-click
+    t0: 33.5, t1: 37, dim: 1,
+    img: after([[0, "frames/done.png"], [34.0, "frames/menu.png"], [34.8, "frames/menu-rdp.png"]]),
+    cam: [K(33.75, 1.35, 0, 276, 414, 330), K(36.75, 1.38, 0, 276, 400, 325)],
+    holes: [{ x: 0, y: 273, w: 1180, h: 28, from: 33.6 }, { x: 358, y: 274, w: 252, h: 500, from: 34.0, fast: true }],
+    caps: [{ html: "Right-click<span class=o>.</span> Remote Desktop<span class=o>.</span>", x: 110, y: 110, size: 96, tin: 33.65 }],
+    cursor: { path: [[33.55, 720, 520], [33.95, 360, 287], [34.25, 360, 287], [34.85, 470, 398], [36.9, 470, 398]], show: [33.5, 36.6, 36.9], clicks: [34.0, 35.5] },
+  },
+  { // 12. Watch Mode
+    t0: 37, t1: 40.5, dim: 1,
+    img: after([[0, "frames/done.png"], [37.75, seq("watch", 37.75, 120)]]),
+    cam: [K(37.25, 1.2, 590, 390, 960, 610), K(40.25, 1.22, 590, 390, 960, 610)],
+    holes: [{ x: 846, y: 50, w: 114, h: 40, from: 37.1 }, { x: 0, y: 750, w: 1180, h: 30, from: 37.8, fast: true }],
+    caps: [
+      { html: "Watch Mode keeps scanning<span class=o>.</span>", x: 330, y: 420, size: 92, tin: 37.3 },
+      { html: "Every 5, 10 or 30 seconds, flagging what changed.", x: 334, y: 540, size: 40, sub: true, tin: 37.55 },
+    ],
+    cursor: { path: [[37.05, 700, 300], [37.6, 903, 70], [40.4, 903, 70]], show: [37.05, 38.3, 38.6], clicks: [37.75] },
+  },
+  { // 13. Export
+    t0: 40.5, t1: 43.5, dim: 1,
+    img: after([[0, "frames/done.png"], [41.25, "frames/exported.png"]]),
+    cam: [K(40.75, 1.38, 1180, 100, 1880, 110), K(43.25, 1.4, 1180, 100, 1880, 110)],
+    holes: [{ x: 1090, y: 127, w: 106, h: 30, from: 40.6 }, { x: 714, y: 718, w: 452, h: 48, from: 41.3, fast: true }],
+    caps: [
+      { html: "CSV for Excel<span class=o>.</span>", x: 110, y: 420, size: 96, tin: 40.7 },
+      { html: "Rows for the ticket<span class=o>.</span>", x: 110, y: 536, size: 96, tin: 40.95 },
+    ],
+    cursor: { path: [[40.55, 900, 300], [41.1, 1143, 142], [43.4, 1143, 142]], show: [40.55, 42.0, 42.3], clicks: [41.25] },
+  },
+  { t0: 43.5, t1: 48, brand: "b7" }, // 14. Outro
 ];
+const DUR = 48;
+
+// --- Build captions --------------------------------------------------------
+for (const sc of SCENES) for (const c of sc.caps || []) {
+  const el = document.createElement("div");
+  el.className = c.sub ? "sub" : "cap";
+  el.innerHTML = c.html;
+  Object.assign(el.style, { left: c.x + "px", top: c.y + "px", fontSize: c.size + "px", display: "none" });
+  $("caps").appendChild(el);
+  c.el = el; c.tout = c.tout ?? sc.t1 - 0.05;
+}
+
+// --- Camera ----------------------------------------------------------------
+const CAM = SCENES.flatMap((s) => s.cam || []);
 function camAt(t) {
   if (t <= CAM[0].t) return CAM[0];
   for (let i = 0; i < CAM.length - 1; i++) {
     const a = CAM[i], b = CAM[i + 1];
     if (t <= b.t) {
-      // Long holds drift linearly; short moves ease.
       const k = (t - a.t) / (b.t - a.t);
       const e = b.t - a.t > 1.2 ? k : eInOut(k);
-      // Interpolate the scale geometrically so zooms feel even.
       const s = a.s * Math.pow(b.s / a.s, e);
-      // Keep the screen-space path smooth: interpolate the app point at the stage centre.
       const ca = { x: (960 - a.tx) / a.s, y: (540 - a.ty) / a.s };
       const cb = { x: (960 - b.tx) / b.s, y: (540 - b.ty) / b.s };
-      const cx = lerp(ca.x, cb.x, e), cy = lerp(ca.y, cb.y, e);
-      return { s, tx: 960 - s * cx, ty: 540 - s * cy };
+      return { s, tx: 960 - s * lerp(ca.x, cb.x, e), ty: 540 - s * lerp(ca.y, cb.y, e) };
     }
   }
   return CAM[CAM.length - 1];
 }
 const toStage = (cam, x, y) => ({ x: cam.tx + cam.s * x, y: cam.ty + cam.s * y });
+const sceneAt = (t) => SCENES.find((s) => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
 
 function caption(el, t, tin, tout, dy = 26) {
   const a = eOut(prog(t, tin, tin + 0.3));
@@ -131,169 +239,116 @@ function caption(el, t, tin, tout, dy = 26) {
   el.style.display = op > 0.001 ? "block" : "none";
 }
 
-// Spotlight holes, in app coordinates, per scene, with fade.
-function holes(t) {
-  const H = [];
-  const add = (r, a) => { if (a > 0.001) H.push({ ...r, a }); };
-  // S2: the status bar
-  add({ x: 0, y: 752, w: 430, h: 28 }, prog(t, 4.1, 4.4) * (1 - prog(t, 5.75, 5.95)));
-  // S4: the Xerox row
-  add({ x: 0, y: 413, w: 760, h: 28, ring: true }, prog(t, 10.15, 10.45) * (1 - prog(t, 12.75, 12.95)));
-  // S5: the dc01 row
-  add({ x: 0, y: 245, w: 1180, h: 28 }, prog(t, 13.1, 13.35) * (1 - prog(t, 15.75, 15.95)));
-  // S6: the fs01 row, then the menu
-  add({ x: 0, y: 273, w: 1180, h: 28 }, prog(t, 16.1, 16.35) * (1 - prog(t, 18.75, 19.0)));
-  return H;
+function dimAt(t) {
+  // Each app scene's dim level, crossfaded at its edges.
+  let d = 0;
+  for (const s of SCENES) {
+    if (s.brand || !s.dim) continue;
+    const prev = SCENES[SCENES.indexOf(s) - 1];
+    const fadeIn = prev && prev.dim && !prev.brand ? 1 : prog(t, s.t0 - 0.05, s.t0 + 0.3);
+    const v = (t >= s.t0 - 0.05 && t < s.t1) ? fadeIn : 0;
+    d = Math.max(d, v);
+  }
+  return d;
 }
-const DIM_ON = (t) =>
-  Math.max(
-    prog(t, 4.05, 4.4) * (1 - prog(t, 5.75, 5.95)),
-    (t >= 10.0 ? 1 : 0) * (1 - prog(t, 18.75, 19.0)),
-  );
 
 function spot(t, cam) {
-  const dim = DIM_ON(t);
+  const dim = dimAt(t);
   const path = $("spotpath");
   if (dim < 0.001) { path.setAttribute("d", ""); $("rings").innerHTML = ""; return; }
-  path.setAttribute("fill", `rgba(6,9,13,${0.86 * dim})`);
-  let d = "M0 0H1920V1080H0Z";
-  let rings = "";
-  const rects = holes(t).map((h) => {
+  const DIM = 0.86 * dim;
+  path.setAttribute("fill", `rgba(6,9,13,${DIM})`);
+  let d = "M0 0H1920V1080H0Z", rings = "";
+  const sc = sceneAt(t);
+  for (const h of sc.holes || []) {
+    const a = prog(t, h.from, h.from + (h.fast ? 0.12 : 0.25)) * (1 - prog(t, sc.t1 - 0.25, sc.t1 - 0.02));
+    if (a < 0.001) continue;
     const p = toStage(cam, h.x, h.y);
-    return { x: p.x - 8, y: p.y - 4, w: h.w * cam.s + 16, h: h.h * cam.s + 8, a: h.a, ring: h.ring };
-  });
-  // Menu: a second hole once it is open.
-  if (t >= 16.5 && t < 19.0) {
-    const p = toStage(cam, 358, 274);
-    rects.push({ x: p.x, y: p.y, w: 252 * cam.s, h: 500 * cam.s, a: prog(t, 16.5, 16.62) * (1 - prog(t, 18.75, 19.0)) });
-  }
-  for (const r of rects) {
-    // A hole only opens as far as its fade allows: shrink it to nothing when invisible.
-    if (r.a < 0.999) {
-      // Draw partially-faded holes as a lighter overlay rectangle instead of a hole.
-      rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="rgba(6,9,13,${0.86 * dim * (1 - r.a)})"/>`;
-    }
+    const r = { x: p.x - 6, y: p.y - 4, w: h.w * cam.s + 12, h: h.h * cam.s + 8 };
     d += `M${r.x} ${r.y}v${r.h}h${r.w}v${-r.h}Z`;
-    if (r.ring) {
-      const k = eOut(prog(t, 10.45, 11.0));
+    if (a < 0.999) rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="rgba(6,9,13,${DIM * (1 - a)})"/>`;
+    if (h.ring) {
+      const k = eOut(prog(t, h.ring, h.ring + 0.55));
       const per = 2 * (r.w + r.h);
-      rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#f58f31" stroke-width="4" stroke-dasharray="${per * k} ${per}" opacity="${r.a}"/>`;
+      rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#f58f31" stroke-width="4" stroke-dasharray="${per * k} ${per}" opacity="${a}"/>`;
     }
   }
   path.setAttribute("d", d);
   $("rings").innerHTML = rings;
 }
 
-// Cursor path in app coordinates.
-const SCAN = { x: 1108, y: 70 };
-const RC = { x: 360, y: 287 };
-const RDP = { x: 470, y: 398 };
-function cursorAt(t) {
-  if (t < 1.6) {
-    const k = eInOut(prog(t, 0.0, 0.42));
-    let x = lerp(820, SCAN.x, k), y = lerp(330, SCAN.y, k);
-    const away = eInOut(prog(t, 0.75, 1.5));
-    x += away * 60; y += away * 140;
-    return { x, y, o: 1 - prog(t, 1.25, 1.55), press: t >= 0.46 && t < 0.56 };
+function cursorAt(sc, t) {
+  const c = sc.cursor; if (!c) return null;
+  const P = c.path;
+  let x = P[0][1], y = P[0][2];
+  for (let i = 0; i < P.length - 1; i++) {
+    if (t >= P[i][0]) {
+      const k = eInOut(prog(t, P[i][0], P[i + 1][0]));
+      x = lerp(P[i][1], P[i + 1][1], k); y = lerp(P[i][2], P[i + 1][2], k);
+    }
   }
-  if (t >= 16.0 && t < 19.0) {
-    const a = eInOut(prog(t, 16.05, 16.45));
-    const b = eInOut(prog(t, 16.75, 17.35));
-    let x = lerp(lerp(720, RC.x, a), RDP.x, b), y = lerp(lerp(520, RC.y, a), RDP.y, b);
-    return { x, y, o: prog(t, 16.0, 16.15) * (1 - prog(t, 18.7, 18.95)), press: (t >= 16.46 && t < 16.56) || (t >= 17.96 && t < 18.06) };
-  }
-  return null;
+  const [s0, s1, s2] = c.show;
+  const o = prog(t, s0, s0 + 0.15) * (1 - prog(t, s1, s2));
+  const press = c.clicks.some((ct) => t >= ct - 0.04 && t < ct + 0.06);
+  return { x, y, o, press };
 }
-const CLICKS = [0.5, 16.5, 18.0];
 
-function frameSrc(t) {
-  if (t < 0.5) return "frames/ready.png";
-  if (t < 6.0) {
-    const i = Math.min(131, Math.floor((t - 0.5) * 30 + 1e-6));
-    return `frames/scan/${String(i).padStart(4, "0")}.png`;
-  }
-  if (t < 16.5) return "frames/done.png";
-  if (t < 17.3) return "frames/menu.png";
-  return "frames/menu-rdp.png";
+function brandScene(id, t, t0, t1, parts) {
+  const on = t >= t0 - 0.05 && t < t1;
+  $(id).style.display = on ? "block" : "none";
+  if (!on) return;
+  const out = t1 < DUR ? prog(t, t1 - 0.25, t1) : 0;
+  const sq = eOut(prog(t, t0, t0 + 0.35));
+  $(id + "sq").style.transform = `scaleX(${sq})`;
+  $(id + "sq").style.opacity = sq * (1 - out);
+  const lg = eBack(prog(t, t0, t0 + 0.4));
+  $(id + "logo").style.opacity = clamp(prog(t, t0, t0 + 0.18)) * (1 - out);
+  $(id + "logo").style.transform = `scale(${0.92 + 0.08 * lg})`;
+  $(id + "logo").style.transformOrigin = "0 50%";
+  for (const [pid, tin, dy] of parts) caption($(pid), t, tin, t1 < DUR ? t1 : 999, dy);
 }
 
 async function render(t) {
-  // --- App layer ---
-  const appOp = t < 6.0 ? 1 - prog(t, 5.75, 6.0)
-    : t < 10.0 ? 0
-    : t < 19.0 ? prog(t, 10.0, 10.25) * (1 - prog(t, 18.75, 19.0)) : 0;
+  const sc = sceneAt(t);
+  const nextBrand = SCENES.find((s) => s.brand && s.t0 > t && s.t0 - t <= 0.25);
+  const prevBrand = SCENES.find((s) => s.brand && s.t1 <= t && t - s.t1 < 0.25);
+  let appOp = sc.brand ? 0 : 1;
+  if (!sc.brand && nextBrand) appOp = 1 - prog(t, nextBrand.t0 - 0.25, nextBrand.t0);
+  if (!sc.brand && prevBrand) appOp = prog(t, prevBrand.t1, prevBrand.t1 + 0.25);
   $("applayer").style.opacity = appOp;
   $("applayer").style.display = appOp > 0.001 ? "block" : "none";
+
   const cam = camAt(t);
   $("world").style.transform = `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.s})`;
   $("accent").style.opacity = 1 - prog(t, 3.75, 4.2);
-  const src = frameSrc(t);
   const img = $("shot");
-  if (!img.src.endsWith(src)) { img.src = src; }
+  if (!sc.brand) { const src = sc.img(t); if (!img.src.endsWith(src)) img.src = src; }
   spot(t, cam);
 
-  // --- Captions ---
-  caption($("c1"), t, -1, 4.0); // on from the very first frame: it is the hook
-  caption($("c2"), t, 4.15, 5.95);
-  caption($("c4"), t, 10.3, 12.95);
-  caption($("c4s"), t, 10.6, 12.95, 14);
-  caption($("c5"), t, 13.2, 15.95);
-  caption($("c6"), t, 16.15, 18.95);
-
-  // --- Brand reveal (6.0–10.0) ---
-  const b3 = t >= 5.95 && t < 10.0;
-  $("b3").style.display = b3 ? "block" : "none";
-  if (b3) {
-    const out = prog(t, 9.75, 10.0);
-    const sq = eOut(prog(t, 6.0, 6.35));
-    $("b3sq").style.transform = `scaleX(${sq})`;
-    $("b3sq").style.opacity = sq * (1 - out);
-    const lg = eBack(prog(t, 6.0, 6.4));
-    $("b3logo").style.opacity = clamp(prog(t, 6.0, 6.18)) * (1 - out);
-    $("b3logo").style.transform = `scale(${0.92 + 0.08 * lg})`;
-    $("b3logo").style.transformOrigin = "0 50%";
-    const drift = (t - 6.0) * 4;
-    caption($("t1"), t, 6.5, 10.0);
-    caption($("t2"), t, 7.0, 10.0);
-    caption($("t3"), t, 7.5, 10.0);
-    for (const id of ["t1", "t2", "t3"]) $(id).style.marginLeft = `${drift}px`;
+  for (const s of SCENES) for (const c of s.caps || []) {
+    if (t < s.t0 - 0.05 || t >= s.t1 + 0.01) { c.el.style.display = "none"; continue; }
+    caption(c.el, t, c.tin, c.tout, c.sub ? 14 : 26);
   }
 
-  // --- Outro (19.0–23.0) ---
-  const b7 = t >= 18.95;
-  $("b7").style.display = b7 ? "block" : "none";
-  if (b7) {
-    const sq = eOut(prog(t, 19.0, 19.35));
-    $("b7sq").style.transform = `scaleX(${sq})`;
-    $("b7sq").style.opacity = sq;
-    const lg = eBack(prog(t, 19.0, 19.4));
-    $("b7logo").style.opacity = clamp(prog(t, 19.0, 19.18));
-    $("b7logo").style.transform = `scale(${0.92 + 0.08 * lg})`;
-    $("b7logo").style.transformOrigin = "0 50%";
-    caption($("o1"), t, 19.5, 99);
-    caption($("k1"), t, 20.0, 99, 30);
-    caption($("k2"), t, 20.5, 99, 30);
-    caption($("k3"), t, 21.0, 99, 30);
-    caption($("o2"), t, 21.5, 99);
-  }
+  brandScene("b3", t, 6, 10, [["t1", 6.5, 26], ["t2", 7.0, 26], ["t3", 7.5, 26]]);
+  if (t >= 6 && t < 10) for (const id of ["t1", "t2", "t3"]) $(id).style.marginLeft = `${(t - 6) * 4}px`;
+  brandScene("b7", t, 43.5, 48, [["o1", 44.0, 26], ["k1", 44.5, 30], ["k2", 45.0, 30], ["k3", 45.5, 30], ["o2", 46.0, 26]]);
 
-  // --- Cursor ---
-  const c = cursorAt(t);
+  const c = cursorAt(sc, t);
   const cur = $("cursor");
   if (c && c.o > 0.001) {
     const p = toStage(cam, c.x, c.y);
-    const sc = c.press ? 0.86 : 1;
     cur.style.display = "block";
     cur.style.opacity = c.o;
-    cur.style.transform = `translate(${p.x - 6}px, ${p.y - 3}px) scale(${sc * 1.5})`;
+    cur.style.transform = `translate(${p.x - 6}px, ${p.y - 3}px) scale(${(c.press ? 0.86 : 1) * 1.5})`;
     cur.style.transformOrigin = "6px 3px";
   } else cur.style.display = "none";
   const p1 = $("p1");
   p1.style.opacity = 0;
-  for (const ct of CLICKS) {
+  for (const s of SCENES) for (const ct of s.cursor?.clicks || []) {
     const k = prog(t, ct, ct + 0.45);
     if (t >= ct && k < 1) {
-      const cc = cursorAt(ct);
+      const cc = cursorAt(s, ct);
       const p = toStage(cam, cc.x, cc.y);
       p1.style.left = `${p.x}px`; p1.style.top = `${p.y}px`;
       p1.style.transform = `scale(${1 + eOut(k) * 3.2})`;
@@ -306,6 +361,7 @@ async function render(t) {
   await document.fonts.ready;
 }
 window.render = render;
+window.DUR = DUR;
 </script>
 </body>
 </html>

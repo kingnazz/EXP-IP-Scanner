@@ -1,9 +1,9 @@
-# Soundtrack for the brag video: 120 BPM, A minor, 23 s, synthesized with numpy.
+# Soundtrack for the brag video: 120 BPM, A minor, 48 s, synthesized with numpy.
 # Music and effects share one beat grid counted from frame 0.
 import numpy as np, wave
 
 SR = 48000
-DUR = 23.0
+DUR = 48.0
 BPM = 120
 BEAT = 60 / BPM
 N = int(SR * DUR)
@@ -131,7 +131,8 @@ for b in range(nbars):
         tt = t0 + k * BEAT / 4
         if tt >= DUR: break
         if not full and k % 2: continue
-        n_ = ch[[0, 1, 2, 3, 2, 1, 2, 3][k % 8]] + 12
+        pat = [0, 1, 2, 3, 2, 1, 2, 3] if (b // 4) % 2 == 0 else [0, 2, 1, 3, 0, 2, 3, 1]
+        n_ = ch[pat[k % 8]] + 12 + (12 if (b // 4) % 3 == 2 and k % 4 == 0 else 0)
         add(pluck(note(n_)), tt, gain=0.075 if (k % 4) else 0.1, pan=(-0.45 if k % 2 else 0.45), rev=0.35)
 
 nb = int(DUR / BEAT)
@@ -162,14 +163,16 @@ def whoosh(length=0.5):
     s = onepole_lp(hp(nz, 400), 3500) * e
     return s
 W = whoosh()
-for tc in (4.0, 6.0, 10.0, 13.0, 16.0, 19.0):
+for tc in (4.0, 6.0, 10.0, 14.0, 17.5, 20.5, 23.5, 26.5, 30.0, 33.5, 37.0, 40.5, 43.5):
     add(W, tc - 0.5, gain=0.16, pan=0.0, rev=0.4)
 
 def tick():
     n = int(0.05 * SR); t = np.arange(n) / SR
     return np.sin(2*np.pi*note(93)*t) * np.exp(-t / 0.008) + 0.3*rng.standard_normal(n)*np.exp(-t/0.002)
-for tc in (0.5, 16.5, 18.0):
+for tc in (0.5, 10.75, 15.5, 26.95, 30.65, 30.8, 34.0, 35.5, 37.75, 41.25):
     add(tick(), tc, gain=0.16, rev=0.15)
+for tc in (27.25, 27.5, 27.75):
+    add(tick(), tc, gain=0.08, pan=0.2, rev=0.1)
 
 def boom():
     n = int(1.8 * SR); t = np.arange(n) / SR
@@ -177,13 +180,13 @@ def boom():
     s += 0.25 * onepole_lp(rng.standard_normal(n), 2500) * np.exp(-t/0.4)
     s[:200] *= np.linspace(0, 1, 200)
     return s
-for tc in (6.0, 19.0):
+for tc in (6.0, 43.5):
     add(boom(), tc, gain=0.42, rev=0.35)
 
 # Soft bell notes on text reveals, chord tones of the bar they land in.
-for tc, n_ in ((6.5, 76), (7.0, 79), (7.5, 81), (19.5, 72), (20.0, 76), (20.5, 79), (21.0, 83), (21.5, 84)):
+for tc, n_ in ((6.5, 76), (7.0, 79), (7.5, 81), (44.0, 72), (44.5, 76), (45.0, 79), (45.5, 83), (46.0, 84)):
     add(pluck(note(n_), 0.6), tc, gain=0.09, pan=0.15, rev=0.5)
-for tc, n_ in ((10.5, 81), (13.25, 76)):
+for tc, n_ in ((17.9, 81), (21.05, 76), (31.15, 79), (41.3, 84)):
     add(pluck(note(n_), 0.6), tc, gain=0.07, rev=0.5)
 
 # --- Reverb ----------------------------------------------------------------

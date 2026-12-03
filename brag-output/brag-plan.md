@@ -6,25 +6,34 @@
 **Most impressive claim:** a full /24 swept with names, vendors and services in about three seconds (demo network), and the ARP-only Xerox that a ping sweep misses.
 **Visual hook:** the real table filling row by row while the question "Who's on this network?" sits over it.
 **Real UI shown:** the actual React app, built from this repo and driven in headless Chromium against its own built-in demo backend (`src/lib/demo.ts`), with a fake clock so every captured frame is deterministic. Dark theme, shipping window size 1180×780 at 2×.
-**Tone:** `polished` leaning `app-store` — the product is a serious tool, so confident and clean, no jokes. Brand: orange `#f58f31` on the app's dark canvas `#0e1218`, Inter (the app's fallback sans) at heavy weights with tight tracking like the site's headings, square corners and the site's orange-square accent.
+**Tone:** `app-store` feature tour with `polished` restraint — the product is a serious tool, so confident and clean, no jokes. Brand: orange `#f58f31` on the app's dark canvas `#0e1218`, Inter (the app's fallback sans) at heavy weights with tight tracking like the site's headings, square corners and the site's orange-square accent.
 **Share caption:** "Walk onto any network and know what's on it in seconds."
 
 **Data:** everything on screen is the demo backend's fictional network (`*.exp.local`, `192.168.50.0/24`, public IP `203.0.113.42` from the documentation range). No real customer, host or person appears.
 
 ## Music
 
-120 BPM (beat = 0.5 s, bar = 2 s), A minor, synthesized in numpy: soft four-on-the-floor kick, offbeat closed hats, sub-bass on root notes, a plucked arpeggio, a pad. Every cut lands on a beat; SFX (soft tick for clicks, filtered whoosh into cuts, a low hit on the logo) are tuned to A and quantized to the same grid. Fade-out over the last bar.
+120 BPM (beat = 0.5 s, bar = 2 s), A minor (Am–F–C–G), synthesized in numpy: soft four-on-the-floor kick with sidechain duck, offbeat hats, sub-bass eighths, a plucked arpeggio whose pattern changes every 8 bars, a pad. Every cut lands on a beat. SFX are tuned to A and on the same grid: a soft tick for each click and keystroke, a filtered whoosh into every cut, a low hit on both logo moments, chord-tone bells as text lands. 1.6 s fade at the end.
 
-## Storyboard (23.0 s, 46 beats)
+## Storyboard (48.0 s, 96 beats)
 
-| # | Time | Beats | Scene | On-screen text |
-|---|---|---|---|---|
-| 1 Hook | 0.0–4.0 | 8 | App window, subnet pre-filled. Cursor glides to **Scan**, clicks at 0.5 s. Real scan frames play at real speed: rows stream in, names resolve, vendors fill. Gentle push-in. | "Who's on this network?" (in by 0.2 s, holds to 4.0) |
-| 2 Result | 4.0–6.0 | 4 | Camera dives to the real status bar: "26 devices found · 254 of 254 addresses scanned · 3.2 sec". | "Swept in seconds." |
-| 3 Reveal | 6.0–10.0 | 8 | Dip to dark. Orange square accent slides in, white logo lands on the beat with a low hit, then the site's real tagline line by line. | "Scan the network. / Find the device. / Get to work." (all on by 6.9, holds 3.1 s) |
-| 4 Highlight: quiet devices | 10.0–13.0 | 6 | Back in the finished table, zoomed on rows .25–.27. Orange outline sweeps around the Xerox at .26 that answers nothing but ARP. | "Finds the printer that ignores ping." + small "ICMP · TCP · ARP — no admin rights" |
-| 5 Highlight: services | 13.0–16.0 | 6 | Slow pan along dc01's Services chips: `53 DNS 135 MS RPC 139 NetBIOS 389 LDAP 445 SMB 3389 RDP`. | "Services, shown as words." |
-| 6 Highlight: actions | 16.0–19.0 | 6 | Cursor right-clicks fs01 at 16.5 → the real context menu; glides to **Open Remote Desktop · 3389**, click pulse at 18.0. | "Right-click. Remote Desktop." |
-| 7 Outro | 19.0–23.0 | 8 | Logo, three facts pop in on beats, URL. | "Free for Windows 10 & 11" · "Portable" "No admin rights" "No telemetry" · expipscanner.com |
+Extended from the first 23 s cut at the user's request, to show more of what the app does.
 
-Total = 4 + 2 + 4 + 3 + 3 + 3 + 4 = 23 s.
+| # | Time | Scene | On-screen text |
+|---|---|---|---|
+| 1 Hook | 0.0–4.0 | Cursor clicks **Scan**; real scan frames stream in at real speed. | "Who's on this network?" |
+| 2 Result | 4.0–6.0 | Dive to the status bar: 26 devices found · 254 of 254 addresses · 3.2 sec. | "Swept in seconds." |
+| 3 Reveal | 6.0–10.0 | Logo lands with a low hit; the site's tagline line by line. | "Scan the network. / Find the device. / Get to work." |
+| 4 Adapter | 10.0–14.0 | Click the adapter picker: Ethernet (BEST), Wi-Fi, Cisco AnyConnect (VPN), vEthernet (VIRTUAL). | "Picks the right adapter." · "Your real network first. VPN and Hyper-V one click away." |
+| 5 Summary | 14.0–17.5 | Spotlight on the network summary line; click its copy button. | "Knows where you're standing." · "Adapter, local IP, gateway and public IP. Copied in one click." |
+| 6 Quiet devices | 17.5–20.5 | Orange outline around the ARP-only Xerox at .26. | "Finds the printer that ignores ping." · "ICMP · TCP · ARP, with no administrator rights" |
+| 7 Vendors | 20.5–23.5 | Spotlight on the Manufacturer column. | "Names the hardware. / Offline." · "The IEEE OUI registry is built in." |
+| 8 Services | 23.5–26.5 | Pan along dc01's service chips. | "Services, shown as words." |
+| 9 Search | 26.5–30.0 | Click search, type R-D-P; the table filters to the 5 RDP hosts. | "Find it by name, MAC or service." |
+| 10 Details | 30.0–33.5 | Double-click dc01; the details drawer opens. | "Every detail. / One double-click." |
+| 11 Actions | 33.5–37.0 | Right-click fs01 → **Open Remote Desktop · 3389**. | "Right-click. Remote Desktop." |
+| 12 Watch Mode | 37.0–40.5 | Click **Watch**; it rescans, "Watching every 10s". | "Watch Mode keeps scanning." · "Every 5, 10 or 30 seconds, flagging what changed." |
+| 13 Export | 40.5–43.5 | Click **Export CSV**; toast "26 devices exported." | "CSV for Excel. / Rows for the ticket." |
+| 14 Outro | 43.5–48.0 | Logo, facts on beats, URL. | "Free for Windows 10 & 11." · Portable · No admin rights · No telemetry · expipscanner.com |
+
+Not shown: the PHP2Shell Security pass and Website check, because the browser demo backend returns no findings for them.

@@ -1,7 +1,7 @@
 const { chromium } = require("playwright");
 const path = require("path"); const fs = require("fs");
 (async () => {
-  const FPS = 30, DUR = 23, N = FPS * DUR;
+  const FPS = 30, DUR = 48, N = FPS * DUR;
   const out = path.join(__dirname, "render"); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
