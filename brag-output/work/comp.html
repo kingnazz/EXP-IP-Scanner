@@ -1,0 +1,311 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "InterV"; src: local("Inter ExtraBold"), local("Inter-ExtraBold"); font-weight: 800; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0f14; }
+  body { font-family: Inter, "Inter Display", sans-serif; color: #f4f5f6; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 88% 110%, rgba(245,143,49,.10), transparent 60%),
+      radial-gradient(900px 600px at 0% -10%, rgba(120,150,190,.07), transparent 60%),
+      #0b0f14; }
+  #grid { position: absolute; inset: 0; opacity: .35;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 80px 80px; }
+  #applayer { position: absolute; inset: 0; }
+  #world { position: absolute; left: 0; top: 0; width: 1180px; height: 780px; transform-origin: 0 0; }
+  #accent { position: absolute; left: -26px; top: -26px; width: 120px; height: 120px; background: #f58f31; }
+  #win { position: absolute; inset: 0; border-radius: 6px; overflow: hidden;
+    outline: 1px solid #2b343e; box-shadow: 0 50px 140px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.35); background: #0e1218; }
+  #win img { position: absolute; inset: 0; width: 1180px; height: 780px; display: block; }
+  #spot { position: absolute; inset: 0; pointer-events: none; }
+  .cap { text-shadow: 0 2px 28px rgba(6,9,13,.95), 0 0 70px rgba(6,9,13,.85); position: absolute; font-weight: 800; letter-spacing: -0.045em; line-height: 1.0; white-space: nowrap; will-change: transform, opacity; }
+  .sub { text-shadow: 0 2px 20px rgba(6,9,13,1), 0 0 40px rgba(6,9,13,1); position: absolute; font-weight: 600; letter-spacing: -0.01em; color: #a4afbb; white-space: nowrap; }
+  .o { color: #f58f31; }
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; will-change: transform; }
+  .pulse { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid #f58f31; opacity: 0; }
+  .brand { position: absolute; inset: 0; display: none; }
+  .logo { position: absolute; }
+  .bsq { position: absolute; background: #f58f31; transform-origin: 0 50%; }
+  .chip { position: absolute; font-weight: 700; font-size: 40px; letter-spacing: -0.02em; padding: 18px 30px; border: 2px solid #2f3944; background: #121820; color: #e6ecf3; white-space: nowrap; }
+  .chip b { color: #f58f31; font-weight: 800; margin-right: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="applayer">
+    <div id="world">
+      <div id="accent"></div>
+      <div id="win"><img id="shot" src="frames/ready.png"></div>
+    </div>
+    <svg id="spot" width="1920" height="1080"><path id="spotpath" fill="rgba(6,9,13,0.76)" fill-rule="evenodd" d=""/><g id="rings"></g></svg>
+  </div>
+
+  <!-- Captions for the app scenes -->
+  <div class="cap" id="c1" style="left:130px; top:92px; font-size:104px;">Who’s on this network<span class="o">?</span></div>
+  <div class="cap" id="c2" style="left:150px; top:820px; font-size:112px;">Swept in seconds<span class="o">.</span></div>
+  <div class="cap" id="c4" style="left:70px; top:250px; font-size:92px;">Finds the printer that ignores ping<span class="o">.</span></div>
+  <div class="sub" id="c4s" style="left:74px; top:372px; font-size:40px;">ICMP <span class="o">·</span> TCP <span class="o">·</span> ARP — no administrator rights</div>
+  <div class="cap" id="c5" style="left:100px; top:300px; font-size:100px;">Services, shown as words<span class="o">.</span></div>
+  <div class="cap" id="c6" style="left:110px; top:110px; font-size:96px;">Right-click<span class="o">.</span> Remote Desktop<span class="o">.</span></div>
+
+  <!-- Brand reveal -->
+  <div class="brand" id="b3">
+    <div class="bsq" id="b3sq" style="left:362px; top:460px; width:140px; height:12px;"></div>
+    <img class="logo" id="b3logo" src="logo.svg" style="left:360px; top:210px; width:1200px;">
+    <div class="cap" id="t1" style="left:362px; top:520px; font-size:100px;">Scan the network<span class="o">.</span></div>
+    <div class="cap" id="t2" style="left:362px; top:640px; font-size:100px;">Find the device<span class="o">.</span></div>
+    <div class="cap" id="t3" style="left:362px; top:760px; font-size:100px;">Get to work<span class="o">.</span></div>
+  </div>
+
+  <!-- Outro -->
+  <div class="brand" id="b7">
+    <div class="bsq" id="b7sq" style="left:362px; top:415px; width:140px; height:12px;"></div>
+    <img class="logo" id="b7logo" src="logo.svg" style="left:360px; top:176px; width:1200px;">
+    <div class="cap" id="o1" style="left:362px; top:470px; font-size:84px;">Free for Windows 10 &amp; 11<span class="o">.</span></div>
+    <div class="chip" id="k1" style="left:362px; top:620px;"><b>●</b>Portable</div>
+    <div class="chip" id="k2" style="left:672px; top:620px;"><b>●</b>No admin rights</div>
+    <div class="chip" id="k3" style="left:1105px; top:620px;"><b>●</b>No telemetry</div>
+    <div class="cap" id="o2" style="left:362px; top:800px; font-size:76px; color:#f58f31;">expipscanner.com</div>
+  </div>
+
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2.5 L4 19.5 L8.6 15.3 L11.6 21.6 L14.4 20.3 L11.4 14.1 L17.6 14.1 Z" fill="#fff" stroke="#0b0f14" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div class="pulse" id="p1"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = (k) => 1 - Math.pow(1 - k, 3);
+const eInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eBack = (k) => { const c = 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+
+// Camera keyframes: the app point (ax, ay) lands on the stage at (tx + s*ax, ty + s*ay).
+const anchor = (s, ax, ay, sx, sy) => ({ s, tx: sx - s * ax, ty: sy - s * ay });
+const CAM = [
+  { t: 0.0, ...anchor(1.40, 0, 0, 130, 250) },
+  { t: 3.75, ...anchor(1.47, 0, 0, 118, 240) },
+  { t: 4.45, ...anchor(3.0, 16, 767, 150, 700) },
+  { t: 6.0, ...anchor(3.12, 16, 767, 150, 700) },
+  { t: 10.0, ...anchor(2.4, 0, 427, 70, 720) },
+  { t: 12.75, ...anchor(2.5, 0, 427, 70, 720) },
+  { t: 13.25, ...anchor(2.8, 680, 259, 100, 720) },
+  { t: 15.75, ...anchor(2.8, 720, 259, 100, 720) },
+  { t: 16.25, ...anchor(1.35, 0, 276, 414, 330) },
+  { t: 19.0, ...anchor(1.38, 0, 276, 400, 325) },
+];
+function camAt(t) {
+  if (t <= CAM[0].t) return CAM[0];
+  for (let i = 0; i < CAM.length - 1; i++) {
+    const a = CAM[i], b = CAM[i + 1];
+    if (t <= b.t) {
+      // Long holds drift linearly; short moves ease.
+      const k = (t - a.t) / (b.t - a.t);
+      const e = b.t - a.t > 1.2 ? k : eInOut(k);
+      // Interpolate the scale geometrically so zooms feel even.
+      const s = a.s * Math.pow(b.s / a.s, e);
+      // Keep the screen-space path smooth: interpolate the app point at the stage centre.
+      const ca = { x: (960 - a.tx) / a.s, y: (540 - a.ty) / a.s };
+      const cb = { x: (960 - b.tx) / b.s, y: (540 - b.ty) / b.s };
+      const cx = lerp(ca.x, cb.x, e), cy = lerp(ca.y, cb.y, e);
+      return { s, tx: 960 - s * cx, ty: 540 - s * cy };
+    }
+  }
+  return CAM[CAM.length - 1];
+}
+const toStage = (cam, x, y) => ({ x: cam.tx + cam.s * x, y: cam.ty + cam.s * y });
+
+function caption(el, t, tin, tout, dy = 26) {
+  const a = eOut(prog(t, tin, tin + 0.3));
+  const b = prog(t, tout - 0.22, tout);
+  const op = a * (1 - b);
+  el.style.opacity = op;
+  el.style.transform = `translateY(${(1 - a) * dy - b * 14}px)`;
+  el.style.display = op > 0.001 ? "block" : "none";
+}
+
+// Spotlight holes, in app coordinates, per scene, with fade.
+function holes(t) {
+  const H = [];
+  const add = (r, a) => { if (a > 0.001) H.push({ ...r, a }); };
+  // S2: the status bar
+  add({ x: 0, y: 752, w: 430, h: 28 }, prog(t, 4.1, 4.4) * (1 - prog(t, 5.75, 5.95)));
+  // S4: the Xerox row
+  add({ x: 0, y: 413, w: 760, h: 28, ring: true }, prog(t, 10.15, 10.45) * (1 - prog(t, 12.75, 12.95)));
+  // S5: the dc01 row
+  add({ x: 0, y: 245, w: 1180, h: 28 }, prog(t, 13.1, 13.35) * (1 - prog(t, 15.75, 15.95)));
+  // S6: the fs01 row, then the menu
+  add({ x: 0, y: 273, w: 1180, h: 28 }, prog(t, 16.1, 16.35) * (1 - prog(t, 18.75, 19.0)));
+  return H;
+}
+const DIM_ON = (t) =>
+  Math.max(
+    prog(t, 4.05, 4.4) * (1 - prog(t, 5.75, 5.95)),
+    (t >= 10.0 ? 1 : 0) * (1 - prog(t, 18.75, 19.0)),
+  );
+
+function spot(t, cam) {
+  const dim = DIM_ON(t);
+  const path = $("spotpath");
+  if (dim < 0.001) { path.setAttribute("d", ""); $("rings").innerHTML = ""; return; }
+  path.setAttribute("fill", `rgba(6,9,13,${0.86 * dim})`);
+  let d = "M0 0H1920V1080H0Z";
+  let rings = "";
+  const rects = holes(t).map((h) => {
+    const p = toStage(cam, h.x, h.y);
+    return { x: p.x - 8, y: p.y - 4, w: h.w * cam.s + 16, h: h.h * cam.s + 8, a: h.a, ring: h.ring };
+  });
+  // Menu: a second hole once it is open.
+  if (t >= 16.5 && t < 19.0) {
+    const p = toStage(cam, 358, 274);
+    rects.push({ x: p.x, y: p.y, w: 252 * cam.s, h: 500 * cam.s, a: prog(t, 16.5, 16.62) * (1 - prog(t, 18.75, 19.0)) });
+  }
+  for (const r of rects) {
+    // A hole only opens as far as its fade allows: shrink it to nothing when invisible.
+    if (r.a < 0.999) {
+      // Draw partially-faded holes as a lighter overlay rectangle instead of a hole.
+      rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="rgba(6,9,13,${0.86 * dim * (1 - r.a)})"/>`;
+    }
+    d += `M${r.x} ${r.y}v${r.h}h${r.w}v${-r.h}Z`;
+    if (r.ring) {
+      const k = eOut(prog(t, 10.45, 11.0));
+      const per = 2 * (r.w + r.h);
+      rings += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#f58f31" stroke-width="4" stroke-dasharray="${per * k} ${per}" opacity="${r.a}"/>`;
+    }
+  }
+  path.setAttribute("d", d);
+  $("rings").innerHTML = rings;
+}
+
+// Cursor path in app coordinates.
+const SCAN = { x: 1108, y: 70 };
+const RC = { x: 360, y: 287 };
+const RDP = { x: 470, y: 398 };
+function cursorAt(t) {
+  if (t < 1.6) {
+    const k = eInOut(prog(t, 0.0, 0.42));
+    let x = lerp(820, SCAN.x, k), y = lerp(330, SCAN.y, k);
+    const away = eInOut(prog(t, 0.75, 1.5));
+    x += away * 60; y += away * 140;
+    return { x, y, o: 1 - prog(t, 1.25, 1.55), press: t >= 0.46 && t < 0.56 };
+  }
+  if (t >= 16.0 && t < 19.0) {
+    const a = eInOut(prog(t, 16.05, 16.45));
+    const b = eInOut(prog(t, 16.75, 17.35));
+    let x = lerp(lerp(720, RC.x, a), RDP.x, b), y = lerp(lerp(520, RC.y, a), RDP.y, b);
+    return { x, y, o: prog(t, 16.0, 16.15) * (1 - prog(t, 18.7, 18.95)), press: (t >= 16.46 && t < 16.56) || (t >= 17.96 && t < 18.06) };
+  }
+  return null;
+}
+const CLICKS = [0.5, 16.5, 18.0];
+
+function frameSrc(t) {
+  if (t < 0.5) return "frames/ready.png";
+  if (t < 6.0) {
+    const i = Math.min(131, Math.floor((t - 0.5) * 30 + 1e-6));
+    return `frames/scan/${String(i).padStart(4, "0")}.png`;
+  }
+  if (t < 16.5) return "frames/done.png";
+  if (t < 17.3) return "frames/menu.png";
+  return "frames/menu-rdp.png";
+}
+
+async function render(t) {
+  // --- App layer ---
+  const appOp = t < 6.0 ? 1 - prog(t, 5.75, 6.0)
+    : t < 10.0 ? 0
+    : t < 19.0 ? prog(t, 10.0, 10.25) * (1 - prog(t, 18.75, 19.0)) : 0;
+  $("applayer").style.opacity = appOp;
+  $("applayer").style.display = appOp > 0.001 ? "block" : "none";
+  const cam = camAt(t);
+  $("world").style.transform = `translate(${cam.tx}px, ${cam.ty}px) scale(${cam.s})`;
+  $("accent").style.opacity = 1 - prog(t, 3.75, 4.2);
+  const src = frameSrc(t);
+  const img = $("shot");
+  if (!img.src.endsWith(src)) { img.src = src; }
+  spot(t, cam);
+
+  // --- Captions ---
+  caption($("c1"), t, -1, 4.0); // on from the very first frame: it is the hook
+  caption($("c2"), t, 4.15, 5.95);
+  caption($("c4"), t, 10.3, 12.95);
+  caption($("c4s"), t, 10.6, 12.95, 14);
+  caption($("c5"), t, 13.2, 15.95);
+  caption($("c6"), t, 16.15, 18.95);
+
+  // --- Brand reveal (6.0–10.0) ---
+  const b3 = t >= 5.95 && t < 10.0;
+  $("b3").style.display = b3 ? "block" : "none";
+  if (b3) {
+    const out = prog(t, 9.75, 10.0);
+    const sq = eOut(prog(t, 6.0, 6.35));
+    $("b3sq").style.transform = `scaleX(${sq})`;
+    $("b3sq").style.opacity = sq * (1 - out);
+    const lg = eBack(prog(t, 6.0, 6.4));
+    $("b3logo").style.opacity = clamp(prog(t, 6.0, 6.18)) * (1 - out);
+    $("b3logo").style.transform = `scale(${0.92 + 0.08 * lg})`;
+    $("b3logo").style.transformOrigin = "0 50%";
+    const drift = (t - 6.0) * 4;
+    caption($("t1"), t, 6.5, 10.0);
+    caption($("t2"), t, 7.0, 10.0);
+    caption($("t3"), t, 7.5, 10.0);
+    for (const id of ["t1", "t2", "t3"]) $(id).style.marginLeft = `${drift}px`;
+  }
+
+  // --- Outro (19.0–23.0) ---
+  const b7 = t >= 18.95;
+  $("b7").style.display = b7 ? "block" : "none";
+  if (b7) {
+    const sq = eOut(prog(t, 19.0, 19.35));
+    $("b7sq").style.transform = `scaleX(${sq})`;
+    $("b7sq").style.opacity = sq;
+    const lg = eBack(prog(t, 19.0, 19.4));
+    $("b7logo").style.opacity = clamp(prog(t, 19.0, 19.18));
+    $("b7logo").style.transform = `scale(${0.92 + 0.08 * lg})`;
+    $("b7logo").style.transformOrigin = "0 50%";
+    caption($("o1"), t, 19.5, 99);
+    caption($("k1"), t, 20.0, 99, 30);
+    caption($("k2"), t, 20.5, 99, 30);
+    caption($("k3"), t, 21.0, 99, 30);
+    caption($("o2"), t, 21.5, 99);
+  }
+
+  // --- Cursor ---
+  const c = cursorAt(t);
+  const cur = $("cursor");
+  if (c && c.o > 0.001) {
+    const p = toStage(cam, c.x, c.y);
+    const sc = c.press ? 0.86 : 1;
+    cur.style.display = "block";
+    cur.style.opacity = c.o;
+    cur.style.transform = `translate(${p.x - 6}px, ${p.y - 3}px) scale(${sc * 1.5})`;
+    cur.style.transformOrigin = "6px 3px";
+  } else cur.style.display = "none";
+  const p1 = $("p1");
+  p1.style.opacity = 0;
+  for (const ct of CLICKS) {
+    const k = prog(t, ct, ct + 0.45);
+    if (t >= ct && k < 1) {
+      const cc = cursorAt(ct);
+      const p = toStage(cam, cc.x, cc.y);
+      p1.style.left = `${p.x}px`; p1.style.top = `${p.y}px`;
+      p1.style.transform = `scale(${1 + eOut(k) * 3.2})`;
+      p1.style.opacity = 1 - k;
+    }
+  }
+
+  if (!img.complete) await new Promise((r) => { img.onload = r; img.onerror = r; });
+  await img.decode().catch(() => {});
+  await document.fonts.ready;
+}
+window.render = render;
+</script>
+</body>
+</html>

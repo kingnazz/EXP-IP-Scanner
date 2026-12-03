@@ -1,0 +1,1 @@
+Walk onto any network and know what's on it in seconds. EXP IP Scanner sweeps the subnet, finds the printer that ignores ping, names every service in plain words, and gets you into Remote Desktop with one right-click. Free for Windows, portable, no admin rights, no telemetry: expipscanner.com
