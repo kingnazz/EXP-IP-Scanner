@@ -107,7 +107,7 @@ section{padding:82px 0}
 .shot figure{margin:0}
 .shot img{display:block;width:100%;border:1px solid #d8d6d2;box-shadow:0 18px 45px rgba(0,0,0,.11)}
 .shot figcaption{margin-top:10px;color:#777;font-size:13px}
-.tour{margin:0 0 56px}
+.tour{margin:0 0 56px;scroll-margin-top:110px}
 .tour video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0b0f14;border:1px solid #d8d6d2;box-shadow:0 18px 45px rgba(0,0,0,.11)}
 .tour figcaption{margin-top:10px;color:#6b6f72;font-size:13px}
 

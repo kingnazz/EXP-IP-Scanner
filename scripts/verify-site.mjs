@@ -136,6 +136,8 @@ await step("the product tour video and its poster are served", async () => {
     const response = await page.request.head(`${BASE}/${src}`);
     if (!response.ok()) throw new Error(`${src} is missing (${response.status()})`);
   }
+  const heroLink = await page.$eval("#hero-tour", (a) => a.getAttribute("href")).catch(() => null);
+  if (heroLink !== "#tour") throw new Error(`the hero tour button points at ${heroLink}`);
   return tour.sources.join(", ");
 });
 
